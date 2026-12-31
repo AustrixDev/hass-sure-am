@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Also in pyproject.toml, hacs.json and README.md
+  HA_VERSION: "2026.10.4"
+  SURE_VERSION: "v2026.12.9"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: home-assistant/actions/hassfest@master
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install
+        run: |
+          uv venv --python 3.14
+          uv pip install --group dev \
+            -c "https://raw.githubusercontent.com/home-assistant/core/$HA_VERSION/homeassistant/package_constraints.txt"
+          curl -fsSL -o "$RUNNER_TEMP/openapi.yaml" \
+            "https://raw.githubusercontent.com/we-promise/sure/$SURE_VERSION/docs/api/openapi.yaml"
+      - run: uv run --no-sync mypy
+      - run: uv run --no-sync pytest
+        env:
+          SURE_OPENAPI: ${{ runner.temp }}/openapi.yaml

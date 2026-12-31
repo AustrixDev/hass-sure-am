@@ -1,0 +1,42 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dieser Sure-Haushalt ist bereits eingerichtet."
+    },
+    "error": {
+      "cannot_connect": "Sure ist nicht erreichbar. Prüfe URL, Netzwerk und Zertifikat.",
+      "forbidden": "Sure verweigert den Zugriff. Der API-Key braucht Leserecht. Ist ALLOWED_HOSTS in Sure gesetzt, muss dieser Hostname darin stehen.",
+      "invalid_auth": "Der API-Key ist ungültig, abgelaufen oder widerrufen.",
+      "invalid_url": "Gib eine URL wie http://192.168.1.10:3000 ein, ohne Benutzername oder Passwort.",
+      "not_sure_or_too_old": "Unter dieser URL gibt es keine unterstützte Sure-API. Nötig ist Sure 0.7.7 oder neuer. Auch eine vorgeschaltete Anmeldeseite löst diesen Fehler aus.",
+      "redirect": "Der Server leitet auf eine andere Adresse weiter. Gib die endgültige URL ein, zum Beispiel mit https://.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Home-Assistant-Protokoll."
+    },
+    "step": {
+      "user": {
+        "title": "Mit Sure verbinden",
+        "data": {
+          "api_key": "API-Key",
+          "url": "URL",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "api_key": "In Sure unter Einstellungen > API-Keys anlegen. Leserecht genügt.",
+          "url": "Adresse deiner Sure-Instanz, zum Beispiel http://192.168.1.10:3000.",
+          "verify_ssl": "Nur ausschalten, wenn Sure ein selbst signiertes Zertifikat verwendet."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Von Sure kommen keine Daten ({error})"
+    },
+    "invalid_auth": {
+      "message": "Sure lehnt den API-Key ab"
+    },
+    "wrong_family": {
+      "message": "Der API-Key gehört jetzt zu einem anderen Sure-Haushalt"
+    }
+  }
+}

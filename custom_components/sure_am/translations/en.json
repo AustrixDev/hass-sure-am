@@ -1,0 +1,42 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This Sure household is already set up."
+    },
+    "error": {
+      "cannot_connect": "Sure cannot be reached. Check the URL, the network and the certificate.",
+      "forbidden": "Sure denied access. The API key needs read permission. If ALLOWED_HOSTS is set in Sure, it must contain this host name.",
+      "invalid_auth": "The API key is invalid, expired or revoked.",
+      "invalid_url": "Enter a URL such as http://192.168.1.10:3000, without a user name or password.",
+      "not_sure_or_too_old": "There is no supported Sure API at this URL. Sure 0.7.7 or later is required. A login page in front of Sure also causes this error.",
+      "redirect": "The server redirects to another address. Enter the final URL, for example with https://.",
+      "unknown": "Unexpected error. See the Home Assistant log for details."
+    },
+    "step": {
+      "user": {
+        "title": "Connect to Sure",
+        "data": {
+          "api_key": "API key",
+          "url": "URL",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "api_key": "Create it in Sure under Settings > API keys. Read permission is sufficient.",
+          "url": "Address of your Sure instance, for example http://192.168.1.10:3000.",
+          "verify_ssl": "Turn this off only if Sure uses a self-signed certificate."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Cannot get data from Sure ({error})"
+    },
+    "invalid_auth": {
+      "message": "Sure rejects the API key"
+    },
+    "wrong_family": {
+      "message": "The API key now belongs to a different Sure household"
+    }
+  }
+}

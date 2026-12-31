@@ -1,0 +1,13 @@
+{
+  "domain": "sure_am",
+  "name": "Sure",
+  "categories": ["finance"],
+  "codeowners": ["@AustrixDev"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://github.com/AustrixDev/hass-sure-am",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/AustrixDev/hass-sure-am/issues",
+  "version": "0.0.1"
+}
