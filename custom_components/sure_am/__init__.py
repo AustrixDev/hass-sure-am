@@ -1,19 +1,13 @@
 """The Sure integration."""
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_API_KEY, CONF_URL, CONF_VERIFY_SSL
+from homeassistant.const import CONF_API_KEY, CONF_URL, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import (
-    ConfigEntryAuthFailed,
-    ConfigEntryError,
-    ConfigEntryNotReady,
-)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import SureAuthError, SureClient, SureError
-from .const import DOMAIN
+from .api import SureClient
+from .coordinator import SureConfigEntry, SureCoordinator
 
-type SureConfigEntry = ConfigEntry[SureClient]
+PLATFORMS = [Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SureConfigEntry) -> bool:
@@ -23,31 +17,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SureConfigEntry) -> bool
         entry.data[CONF_URL],
         entry.data[CONF_API_KEY],
     )
+    coordinator = SureCoordinator(hass, entry, client)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
 
-    try:
-        family = await client.family()
-    except SureAuthError as err:
-        raise ConfigEntryAuthFailed(
-            translation_domain=DOMAIN, translation_key="invalid_auth"
-        ) from err
-    except SureError as err:
-        raise ConfigEntryNotReady(
-            translation_domain=DOMAIN,
-            translation_key="cannot_connect",
-            translation_placeholders={"error": str(err)},
-        ) from err
-
-    # The URL may point to a different instance by now.
-    if family.id != entry.unique_id:
-        raise ConfigEntryError(
-            translation_domain=DOMAIN, translation_key="wrong_family"
-        )
-
-    entry.runtime_data = client
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Required before HA 2026.11
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SureConfigEntry) -> bool:
     """Unload a config entry."""
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

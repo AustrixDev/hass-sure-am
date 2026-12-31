@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "sensor": {
+      "assets": {
+        "default": "mdi:bank"
+      },
+      "liabilities": {
+        "default": "mdi:credit-card-outline"
+      },
+      "monthly_income": {
+        "default": "mdi:cash-plus"
+      },
+      "monthly_savings": {
+        "default": "mdi:piggy-bank"
+      },
+      "monthly_spending": {
+        "default": "mdi:cash-minus"
+      },
+      "net_worth": {
+        "default": "mdi:scale-balance"
+      },
+      "savings_rate": {
+        "default": "mdi:percent"
+      }
+    }
+  }
+}

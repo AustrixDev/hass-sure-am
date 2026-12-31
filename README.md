@@ -4,16 +4,13 @@ Home Assistant integration for self-hosted [Sure](https://github.com/we-promise/
 
 This is an unofficial community project and not affiliated with Sure ([sure.am](https://sure.am)) or Home Assistant. If something doesn't work, please open an issue [here](https://github.com/AustrixDev/hass-sure-am/issues) and not in the Sure repository.
 
-**Work in progress:** setting up the connection works, but there are no sensors yet.
-
-Planned for 0.1.0:
+It's still work in progress. So far you get sensors for:
 
 - Net worth, assets and liabilities
 - Balance of each account
-- Income, spending and savings of the current month
-- Warning when a bank connection has to be renewed
+- Income, spending, savings and savings rate of the current month
 
-Budget, a calendar with due payments and a sync button come after that.
+A warning when a bank connection has to be renewed is next. Budget, a calendar with due payments and a sync button come after that.
 
 ## Requirements
 
@@ -50,6 +47,23 @@ You will only see accounts that the owner of the API key has access to. Each hou
 Changing the URL or the key later isn't possible yet, you have to remove the integration and add it again.
 
 Home Assistant saves the API key unencrypted in its config folder, so it also ends up in your backups. Better don't use a key with write permission.
+
+## Sensors
+
+The values are updated every 15 minutes. Accounts keep their own currency, everything else is in the currency of your household. Debts are positive numbers, just like in Sure. To tell them apart, account sensors have a `classification` attribute (`asset` or `liability`).
+
+New accounts show up on their own. If Sure no longer lists an account, its sensor becomes unavailable but is not deleted, so you keep the history. You can delete it yourself after reloading the integration.
+
+The monthly values always cover the calendar month. If you set a different start of the month in Sure, they won't match what you see there.
+
+Home Assistant keeps the history of all sensors in its database, long-term statistics are never deleted. If you don't want that for your finances, exclude them in `configuration.yaml`, with the name of your household:
+
+```yaml
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.my_household_*
+```
 
 ## Uninstall
 

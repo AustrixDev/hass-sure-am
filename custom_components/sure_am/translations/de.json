@@ -28,6 +28,31 @@
       }
     }
   },
+  "entity": {
+    "sensor": {
+      "assets": {
+        "name": "Vermögenswerte"
+      },
+      "liabilities": {
+        "name": "Verbindlichkeiten"
+      },
+      "monthly_income": {
+        "name": "Einnahmen diesen Monat"
+      },
+      "monthly_savings": {
+        "name": "Ersparnis diesen Monat"
+      },
+      "monthly_spending": {
+        "name": "Ausgaben diesen Monat"
+      },
+      "net_worth": {
+        "name": "Nettovermögen"
+      },
+      "savings_rate": {
+        "name": "Sparquote"
+      }
+    }
+  },
   "exceptions": {
     "cannot_connect": {
       "message": "Von Sure kommen keine Daten ({error})"

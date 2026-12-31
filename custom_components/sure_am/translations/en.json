@@ -28,6 +28,31 @@
       }
     }
   },
+  "entity": {
+    "sensor": {
+      "assets": {
+        "name": "Assets"
+      },
+      "liabilities": {
+        "name": "Liabilities"
+      },
+      "monthly_income": {
+        "name": "Income this month"
+      },
+      "monthly_savings": {
+        "name": "Savings this month"
+      },
+      "monthly_spending": {
+        "name": "Spending this month"
+      },
+      "net_worth": {
+        "name": "Net worth"
+      },
+      "savings_rate": {
+        "name": "Savings rate"
+      }
+    }
+  },
   "exceptions": {
     "cannot_connect": {
       "message": "Cannot get data from Sure ({error})"

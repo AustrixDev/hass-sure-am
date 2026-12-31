@@ -126,6 +126,7 @@ class CashFlow:
     """Income and spending of the current calendar month."""
 
     currency: str
+    time_zone: str
     period_start: date
     period_end: date
     income: Decimal
@@ -239,6 +240,7 @@ class SureClient:
             rate = data["savings_rate"]  # null without income
             return CashFlow(
                 currency=_text(data["currency"]),
+                time_zone=_text(data["time_zone"]),
                 period_start=date.fromisoformat(data["period"]["start_date"]),
                 period_end=date.fromisoformat(data["period"]["end_date"]),
                 income=_decimal(data["income"]),
