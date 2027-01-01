@@ -1,4 +1,4 @@
-"""Tests for the sensors and the coordinator."""
+"""Tests for the entities and the coordinator."""
 
 from datetime import timedelta
 
@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
@@ -74,14 +75,20 @@ async def test_sensors(
         ),
         "account_1": ("1234.56", "EUR", money | asset),
         "account_2": ("5000", "JPY", money | asset | {"classification": "liability"}),
+        "example_bank_last_sync": (
+            "2026-12-30T22:47:41+00:00",
+            None,
+            {"device_class": "timestamp"},
+        ),
+        "example_bank_connection": ("on", None, {"device_class": "problem"}),
     }
     states = {}
     for state in hass.states.async_all():
         attributes = dict(state.attributes)
         name = attributes.pop("friendly_name")
         assert name.startswith("Example Household ")
-        unit = attributes.pop("unit_of_measurement")
-        states[state.entity_id.removeprefix(f"{PREFIX}_")] = (
+        unit = attributes.pop("unit_of_measurement", None)
+        states[state.entity_id.partition(".example_household_")[2]] = (
             state.state,
             unit,
             attributes,
@@ -100,6 +107,7 @@ async def test_registry(
     await _setup(hass, entry)
     entities = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
     account_id = payloads.account(1)["id"]
+    connection_id = payloads.PROVIDER_CONNECTIONS["data"][0]["id"]
     assert {e.unique_id.removeprefix(f"{payloads.FAMILY_ID}_") for e in entities} == {
         "net_worth",
         "assets",
@@ -109,7 +117,15 @@ async def test_registry(
         "monthly_savings",
         "savings_rate",
         f"account_{account_id}",
+        f"connection_{connection_id}",
+        f"last_sync_{connection_id}",
     }
+    diagnostic = {
+        e.unique_id.rpartition("_")[0].removeprefix(f"{payloads.FAMILY_ID}_")
+        for e in entities
+        if e.entity_category is EntityCategory.DIAGNOSTIC
+    }
+    assert diagnostic == {"connection", "last_sync"}
     (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
     assert (device.sw_version, device.configuration_url) == ("2026.12.9", sure.url)
 
@@ -156,6 +172,41 @@ async def test_accounts_change(
     sure.accounts = [payloads.account(1, balance_cents=100), payloads.account(2)]
     await _refresh(hass, entry)
     assert _state(hass, "account_1") == "1"
+
+
+async def test_connections_change(
+    hass: HomeAssistant, sure: FakeSure, entry: MockConfigEntry
+) -> None:
+    """Connections come and go like accounts, and may lack a name or a sync."""
+    await _setup(hass, entry)
+    (first,) = payloads.PROVIDER_CONNECTIONS["data"]
+    second = {
+        **first,
+        "id": "second",
+        "name": None,
+        "requires_update": None,
+        "sync": {**first["sync"], "last_synced_at": None},
+    }
+
+    def states() -> list[str | None]:
+        entities = (
+            f"binary_{PREFIX}_example_bank_connection",
+            f"{PREFIX}_example_bank_last_sync",
+            f"binary_{PREFIX}_enable_banking_connection",
+            f"{PREFIX}_enable_banking_last_sync",
+        )
+        found = (hass.states.get(entity) for entity in entities)
+        return [state.state if state else None for state in found]
+
+    sure.answers["provider_connections"] = {"data": [second]}
+    await _refresh(hass, entry)
+    assert states() == ["unavailable", "unavailable", "off", "unknown"]
+
+    sure.answers["provider_connections"] = {
+        "data": [{**first, "requires_update": False}, second]
+    }
+    await _refresh(hass, entry)
+    assert states() == ["off", "2026-12-30T22:47:41+00:00", "off", "unknown"]
 
 
 @pytest.mark.parametrize(
@@ -226,4 +277,4 @@ async def test_next_update(
     sure.override = None
 
     assert await requests_after(timedelta(minutes=minutes - 1)) == 0
-    assert await requests_after(timedelta(minutes=1, seconds=5)) == 3
+    assert await requests_after(timedelta(minutes=1, seconds=5)) == 4

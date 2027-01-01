@@ -1,7 +1,8 @@
 {
   "config": {
     "abort": {
-      "already_configured": "This Sure household is already set up."
+      "already_configured": "This Sure household is already set up.",
+      "wrong_family": "This is a different Sure household. The integration was not changed."
     },
     "error": {
       "cannot_connect": "Sure cannot be reached. Check the URL, the network and the certificate.",
@@ -13,6 +14,28 @@
       "unknown": "Unexpected error. See the Home Assistant log for details."
     },
     "step": {
+      "reauth_confirm": {
+        "title": "Enter a new API key",
+        "description": "Sure no longer accepts the API key for {name}. Create a new one.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "Create it in Sure under Settings > API keys. Read permission is sufficient."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "description": "Has the address of {name} changed? The API key stays the same.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of your Sure instance, for example http://192.168.1.10:3000.",
+          "verify_ssl": "Turn this off only if Sure uses a self-signed certificate."
+        }
+      },
       "user": {
         "title": "Connect to Sure",
         "data": {
@@ -29,9 +52,17 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "{connection} connection"
+      }
+    },
     "sensor": {
       "assets": {
         "name": "Assets"
+      },
+      "last_sync": {
+        "name": "{connection} last sync"
       },
       "liabilities": {
         "name": "Liabilities"

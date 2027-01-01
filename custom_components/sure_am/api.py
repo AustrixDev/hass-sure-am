@@ -369,7 +369,7 @@ def _provider_connection(item: Mapping[str, Any]) -> ProviderConnection:
     synced = item["sync"].get("last_synced_at")
     return ProviderConnection(
         id=_text(item["id"]),
-        name=_text(item["name"]),
+        name=_text(item["name"] or item["provider"]),
         provider=_text(item["provider"]),
         requires_update=item["requires_update"] is True,  # can be null
         last_synced_at=None if synced is None else datetime.fromisoformat(synced),

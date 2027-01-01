@@ -1,7 +1,8 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Dieser Sure-Haushalt ist bereits eingerichtet."
+      "already_configured": "Dieser Sure-Haushalt ist bereits eingerichtet.",
+      "wrong_family": "Das ist ein anderer Sure-Haushalt. An der Integration wurde nichts geändert."
     },
     "error": {
       "cannot_connect": "Sure ist nicht erreichbar. Prüfe URL, Netzwerk und Zertifikat.",
@@ -13,6 +14,28 @@
       "unknown": "Unerwarteter Fehler. Details stehen im Home-Assistant-Protokoll."
     },
     "step": {
+      "reauth_confirm": {
+        "title": "Neuen API-Key eingeben",
+        "description": "Sure akzeptiert den API-Key für {name} nicht mehr. Leg einen neuen an.",
+        "data": {
+          "api_key": "API-Key"
+        },
+        "data_description": {
+          "api_key": "In Sure unter Einstellungen > API-Keys anlegen. Leserecht genügt."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Hat sich die Adresse von {name} geändert? Der API-Key bleibt gleich.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse deiner Sure-Instanz, zum Beispiel http://192.168.1.10:3000.",
+          "verify_ssl": "Nur ausschalten, wenn Sure ein selbst signiertes Zertifikat verwendet."
+        }
+      },
       "user": {
         "title": "Mit Sure verbinden",
         "data": {
@@ -29,9 +52,17 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbindung {connection}"
+      }
+    },
     "sensor": {
       "assets": {
         "name": "Vermögenswerte"
+      },
+      "last_sync": {
+        "name": "Letzte Synchronisierung {connection}"
       },
       "liabilities": {
         "name": "Verbindlichkeiten"

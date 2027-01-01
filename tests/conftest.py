@@ -28,6 +28,7 @@ class FakeSure:
             "cash_flow": payloads.CASH_FLOW,
             "provider_connections": payloads.PROVIDER_CONNECTIONS,
         }
+        self.api_key = payloads.API_KEY
         self.accounts: list[dict[str, Any]] = [payloads.account(1)]
         self.override: web.Response | None = None  # replaces every answer
         self.delay: float = 0  # seconds before each answer
@@ -40,7 +41,7 @@ class FakeSure:
         await asyncio.sleep(self.delay)
         if self.override is not None:
             return self.override
-        if request.headers.get("X-Api-Key") != payloads.API_KEY:
+        if request.headers.get("X-Api-Key") != self.api_key:
             return web.json_response({"error": "unauthorized"}, status=401)
         endpoint = request.path.rpartition("/api/v1/")[2]  # accepts a subpath
         if endpoint == "accounts":

@@ -9,8 +9,9 @@ It's still work in progress. So far you get sensors for:
 - Net worth, assets and liabilities
 - Balance of each account
 - Income, spending, savings and savings rate of the current month
+- Bank connections: whether they have to be renewed, and when they were last synced
 
-A warning when a bank connection has to be renewed is next. Budget, a calendar with due payments and a sync button come after that.
+Budget, a calendar with due payments and a sync button are planned.
 
 ## Requirements
 
@@ -44,7 +45,7 @@ Or add "Sure" under Settings > Devices & services. You need the URL of your inst
 
 You will only see accounts that the owner of the API key has access to. Each household can be added once.
 
-Changing the URL or the key later isn't possible yet, you have to remove the integration and add it again.
+If the API key gets revoked or expires, Home Assistant asks for a new one. If the address of Sure changes, choose "Reconfigure" in the menu of the integration.
 
 Home Assistant saves the API key unencrypted in its config folder, so it also ends up in your backups. Better don't use a key with write permission.
 
@@ -53,6 +54,8 @@ Home Assistant saves the API key unencrypted in its config folder, so it also en
 The values are updated every 15 minutes. Accounts keep their own currency, everything else is in the currency of your household. Debts are positive numbers, just like in Sure. To tell them apart, account sensors have a `classification` attribute (`asset` or `liability`).
 
 New accounts show up on their own. If Sure no longer lists an account, its sensor becomes unavailable but is not deleted, so you keep the history. You can delete it yourself after reloading the integration.
+
+Each bank connection has a sensor that reports a problem as soon as you have to renew it in Sure, so you can use it in an automation. You will see all connections of the household, even if the owner of the API key can't see their accounts.
 
 The monthly values always cover the calendar month. If you set a different start of the month in Sure, they won't match what you see there.
 
@@ -63,7 +66,12 @@ recorder:
   exclude:
     entity_globs:
       - sensor.my_household_*
+      - binary_sensor.my_household_*
 ```
+
+## Problems
+
+If you open an issue, please attach the diagnostics file, you can download it in the menu of the integration. It contains no account names, amounts, URL or API key, but it does list your account types, currencies and the providers of your bank connections.
 
 ## Uninstall
 

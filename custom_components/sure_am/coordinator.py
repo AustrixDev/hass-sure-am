@@ -17,6 +17,7 @@ from .api import (
     Account,
     BalanceSheet,
     CashFlow,
+    ProviderConnection,
     SureAuthError,
     SureClient,
     SureError,
@@ -36,6 +37,7 @@ class SureData:
     balance_sheet: BalanceSheet
     accounts: dict[str, Account]
     cash_flow: CashFlow
+    connections: dict[str, ProviderConnection]
     month_start: datetime
 
 
@@ -79,6 +81,7 @@ class SureCoordinator(DataUpdateCoordinator[SureData]):
             balance_sheet = await self.client.balance_sheet()
             accounts = await self.client.accounts()
             cash_flow = await self.client.cash_flow()
+            connections = await self.client.provider_connections()
 
         # The month starts in the time zone of the household, not in that of HA
         time_zone = await dt_util.async_get_time_zone(cash_flow.time_zone)
@@ -86,6 +89,7 @@ class SureCoordinator(DataUpdateCoordinator[SureData]):
             balance_sheet=balance_sheet,
             accounts={account.id: account for account in accounts},
             cash_flow=cash_flow,
+            connections={connection.id: connection for connection in connections},
             month_start=datetime.combine(
                 cash_flow.period_start,
                 time.min,

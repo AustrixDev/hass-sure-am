@@ -9,7 +9,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components import sure_am
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 from . import payloads
@@ -55,6 +55,8 @@ async def test_setup_errors(
     await _setup(hass, entry)
     assert entry.state is state
     assert entry.error_reason_translation_key == key
+    # Only a new key helps against a rejected one
+    assert any(entry.async_get_active_flows(hass, {SOURCE_REAUTH})) is (status == 401)
 
 
 async def test_wrong_family(

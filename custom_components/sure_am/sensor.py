@@ -13,12 +13,17 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import DEFAULT_MINOR_UNITS, MINOR_UNITS, Account
+from .api import DEFAULT_MINOR_UNITS, MINOR_UNITS, Account, ProviderConnection
 from .coordinator import SureConfigEntry, SureCoordinator, SureData
-from .entity import SureEntity
+from .entity import (
+    SureConnectionEntity,
+    SureEntity,
+    SureItemEntity,
+    add_item_entities,
+)
 
 PARALLEL_UPDATES = 0
 
@@ -98,16 +103,15 @@ async def async_setup_entry(
         for description in SENSORS
     )
 
-    known: set[str] = set()
-
-    @callback
-    def add_new_accounts() -> None:
-        new = [a for a in coordinator.data.accounts.values() if a.id not in known]
-        known.update(account.id for account in new)
-        async_add_entities(SureAccountSensor(coordinator, account) for account in new)
-
-    add_new_accounts()
-    entry.async_on_unload(coordinator.async_add_listener(add_new_accounts))
+    add_item_entities(
+        coordinator, async_add_entities, lambda data: data.accounts, SureAccountSensor
+    )
+    add_item_entities(
+        coordinator,
+        async_add_entities,
+        lambda data: data.connections,
+        SureLastSyncSensor,
+    )
 
 
 class SureSensor[DescriptionT: SureSensorDescription](SureEntity, SensorEntity):
@@ -154,7 +158,7 @@ class SureMoneySensor(SureSensor[SureMoneyDescription]):
         return None
 
 
-class SureAccountSensor(SureEntity, SensorEntity):
+class SureAccountSensor(SureItemEntity[Account], SensorEntity):
     """The balance of an account in its own currency."""
 
     _attr_device_class = SensorDeviceClass.MONETARY
@@ -162,46 +166,49 @@ class SureAccountSensor(SureEntity, SensorEntity):
 
     def __init__(self, coordinator: SureCoordinator, account: Account) -> None:
         """Initialize the sensor."""
-        super().__init__(coordinator, f"account_{account.id}")
-        self._account = account
+        super().__init__(coordinator, "account", account, lambda data: data.accounts)
         self._attr_name = account.name
         self._attr_suggested_display_precision = _decimals(account.currency)
-
-    @callback
-    @override
-    def _handle_coordinator_update(self) -> None:
-        """Keep the last known account if it is missing in the new data."""
-        accounts = self.coordinator.data.accounts
-        self._account = accounts.get(self._account.id, self._account)
-        super()._handle_coordinator_update()
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Return if Sure still lists the account."""
-        return super().available and self._account.id in self.coordinator.data.accounts
 
     @property
     @override
     def native_value(self) -> Decimal:
         """Return the balance."""
-        return self._account.balance
+        return self._item.balance
 
     @property
     @override
     def native_unit_of_measurement(self) -> str:
         """Return the currency."""
-        return self._account.currency
+        return self._item.currency
 
     @property
     @override
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return what kind of account it is, as debts are positive as well."""
         return {
-            "classification": self._account.classification,
-            "account_type": self._account.account_type,
-            "institution": self._account.institution_name,
+            "classification": self._item.classification,
+            "account_type": self._item.account_type,
+            "institution": self._item.institution_name,
         }
+
+
+class SureLastSyncSensor(SureConnectionEntity, SensorEntity):
+    """The time of the last successful sync of a connection."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(
+        self, coordinator: SureCoordinator, connection: ProviderConnection
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, "last_sync", connection)
+
+    @property
+    @override
+    def native_value(self) -> datetime | None:
+        """Return the time, or nothing before the first sync."""
+        return self._item.last_synced_at
 
 
 def _decimals(currency: str) -> int:
